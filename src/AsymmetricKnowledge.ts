@@ -197,7 +197,10 @@ export class AsymmetricKnowledge {
     };
 
     this.globalKnowledge.set(entry.key, fullEntry);
-    this.knowledgeGraph.addNode(entry.key, entry);
+    // This passed `entry` -- the partial, id-less input -- where addNode
+    // requires a complete KnowledgeEntry. The graph was therefore storing a
+    // node with no `id` and no `createdAt`. Pass the completed entry.
+    this.knowledgeGraph.addNode(entry.key, fullEntry);
 
     return id;
   }

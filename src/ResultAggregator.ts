@@ -3,7 +3,7 @@
  * conflict detection and resolution.
  */
 
-import type { ExecutionStatus, ConflictResolutionStrategy } from './types';
+import type { ConflictResolutionStrategy } from './types';
 
 /**
  * Configuration for result aggregation
@@ -420,8 +420,10 @@ export class ResultAggregator {
     // In a real implementation, this would validate against a schema
     const errors: string[] = [];
     
-    if (result.metadata?.schemaError) {
-      errors.push(String(result.metadata.schemaError));
+    // `metadata` is an index-signature type (noPropertyAccessFromIndexSignature),
+    // so its members must be read with bracket notation.
+    if (result.metadata?.['schemaError']) {
+      errors.push(String(result.metadata['schemaError']));
     }
     
     return errors;
@@ -503,8 +505,6 @@ export class ResultAggregator {
   }
 
   private async resolveValueConflict(conflict: ConflictReport): Promise<ConflictResolution> {
-    const results = conflict.conflictingResults;
-    
     switch (this.config.conflictResolution) {
       case 'voting':
         return this.resolveByVoting(conflict);

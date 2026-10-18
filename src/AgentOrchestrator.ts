@@ -140,7 +140,13 @@ export class AgentOrchestrator {
     for (const childId of agent.childAgentIds) {
       const child = this.agents.get(childId);
       if (child) {
-        child.parentAgentId = agent.parentAgentId;
+        // `parentAgentId` is optional; omit the key when there is no parent
+        // rather than assigning an explicit undefined.
+        if (agent.parentAgentId !== undefined) {
+          child.parentAgentId = agent.parentAgentId;
+        } else {
+          delete child.parentAgentId;
+        }
         child.hierarchyLevel = Math.max(0, child.hierarchyLevel - 1);
       }
     }
@@ -328,7 +334,7 @@ export class AgentOrchestrator {
   ): Map<string, OrchestrationResult> {
     const results = new Map<string, OrchestrationResult>();
 
-    for (const [agentId, agent] of this.agents) {
+    for (const [agentId, _agent] of this.agents) {
       if (excludeAgentIds.includes(agentId)) continue;
 
       results.set(agentId, {
