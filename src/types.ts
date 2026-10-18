@@ -47,7 +47,12 @@ export type ConflictResolutionStrategy =
   | 'voting'      // Democratic voting
   | 'weighted'    // Weighted by confidence/performance
   | 'hierarchical'// Based on agent hierarchy
-  | 'consensus';  // Seek consensus
+  | 'consensus'   // Seek consensus
+  // These three are what ResultAggregator actually returns today; the union
+  // omitted them, so the implementation could not typecheck against it.
+  | 'majority'    // Most common value wins
+  | 'first'       // Fastest result wins
+  | 'merged';     // Merge/union of array values
 
 /**
  * Performance metrics for an agent

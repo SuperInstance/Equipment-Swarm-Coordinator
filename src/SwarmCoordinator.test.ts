@@ -1,26 +1,38 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { SwarmCoordinator } from './SwarmCoordinator';
-import type { AgentProfile, TaskNode } from './types';
+import type { AgentProfile } from './AgentOrchestrator';
+import type { TaskNode } from './TaskDecomposer';
 
+// Fixtures shaped to the current AgentProfile / TaskNode definitions. The
+// previous shape (maxConcurrentTasks, knowledgePartitions, id, payload, ...)
+// predates a schema revision and no longer matched the exported interfaces.
 const testAgent: AgentProfile = {
   id: 'agent-1',
   name: 'Test Agent',
-  role: 'worker',
+  role: 'executor',
   capabilities: ['analysis', 'coding'],
-  maxConcurrentTasks: 3,
-  knowledgePartitions: [],
+  status: 'idle',
+  hierarchyLevel: 0,
+  childAgentIds: [],
+  metadata: {},
+  currentLoad: 0,
+  weight: 1,
 };
 
 const testTask: TaskNode = {
-  id: 'task-1',
+  taskId: 'task-1',
   description: 'Analyze the data',
+  type: 'computation',
   requiredCapabilities: ['analysis'],
-  priority: 1,
-  status: 'pending',
-  dependencies: [],
-  result: null,
-  assignedTo: null,
-  payload: { data: [1, 2, 3] },
+  priority: 'normal',
+  status: 'idle',
+  children: [],
+  estimatedComplexity: 1,
+  estimatedDuration: 100,
+  createdAt: new Date(),
+  retryCount: 0,
+  maxRetries: 3,
+  input: { data: [1, 2, 3] },
 };
 
 describe('SwarmCoordinator', () => {
@@ -84,7 +96,7 @@ describe('SwarmCoordinator', () => {
       const assignment = coordinator.assignTask(testTask);
       expect(assignment).not.toBeNull();
       expect(assignment!.agentId).toBe('agent-1');
-      expect(assignment!.task.id).toBe('task-1');
+      expect(assignment!.task.taskId).toBe('task-1');
     });
 
     it('returns null when no capable agents', () => {
@@ -109,8 +121,8 @@ describe('SwarmCoordinator', () => {
         agentId: 'agent-1',
         taskId: 'task-1',
         success: true,
-        executionTime: 100,
-        qualityScore: 0.9,
+        responseTime: 100,
+        score: 0.9,
         timestamp: new Date(),
       });
 

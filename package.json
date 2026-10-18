@@ -10,10 +10,16 @@
     "prepublishOnly": "npm run clean && npm run build",
     "test": "vitest run"
   },
-  "keywords": ["superinstance", "equipment", "swarm", "multi-agent"],
+  "keywords": [
+    "superinstance",
+    "equipment",
+    "swarm",
+    "multi-agent"
+  ],
   "author": "SuperInstance Ecosystem",
   "license": "MIT",
   "devDependencies": {
+    "@types/node": "^22.20.5",
     "typescript": "^5.0.0",
     "vitest": "^3.0.0"
   },

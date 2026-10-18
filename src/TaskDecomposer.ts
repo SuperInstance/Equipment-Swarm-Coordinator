@@ -397,7 +397,9 @@ export class TaskDecomposer {
       input: {},
       status: 'idle',
       children: [],
-      parentId: parentId ?? undefined,
+      // `parentId` is optional on TaskNode; exactOptionalPropertyTypes forbids
+      // writing an explicit undefined, so omit the key for a root task.
+      ...(parentId != null ? { parentId } : {}),
       estimatedComplexity: analysis.complexity,
       estimatedDuration: analysis.estimatedDuration,
       createdAt: new Date(),
