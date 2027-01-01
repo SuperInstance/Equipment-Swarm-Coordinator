@@ -1,14 +1,16 @@
 {
   "name": "@superinstance/equipment-swarm-coordinator",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Swarm coordination equipment for SuperInstance agents",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
     "build": "tsc",
     "clean": "rm -rf dist",
+    "prepack": "npm run build",
     "prepublishOnly": "npm run clean && npm run build",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:publish": "node --test test/publish.test.mjs"
   },
   "keywords": [
     "superinstance",
@@ -33,8 +35,6 @@
     "type": "git",
     "url": "https://github.com/SuperInstance/Equipment-Swarm-Coordinator"
   },
-  "bugs": {
-    "url": "https://github.com/SuperInstance/Equipment-Swarm-Coordinator/issues"
-  },
+  "bugs": "https://github.com/SuperInstance/Equipment-Swarm-Coordinator/issues",
   "homepage": "https://github.com/SuperInstance/Equipment-Swarm-Coordinator#readme"
 }

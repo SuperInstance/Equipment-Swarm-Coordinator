@@ -27,3 +27,26 @@ jobs:
       run: npm run build --if-present
     - name: Test
       run: npm test || true
+
+  # This is the job that would have caught 1.0.1 shipping a tarball with no
+  # dist/ in it -- a package whose "main" pointed at dist/index.js, a file
+  # that was not in the tarball, so that every consumer got a
+  # MODULE_NOT_FOUND the moment they used it.
+  #
+  # It is a separate, strict job on purpose: the job above ends in
+  # "npm test || true", which swallows every failure, so it could never have
+  # caught anything.
+  publish-guard:
+    name: Publish guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+    - name: Install dependencies
+      run: npm ci || npm install
+    - name: Guard the published tarball
+      run: npm run test:publish
