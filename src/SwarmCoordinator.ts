@@ -3,11 +3,11 @@
  * in origin-centric networks with asymmetrical knowledge distribution.
  */
 
-import { AgentOrchestrator, type AgentProfile, type OrchestrationResult } from './AgentOrchestrator';
+import { AgentOrchestrator, type AgentProfile } from './AgentOrchestrator';
 import { AsymmetricKnowledge, type KnowledgePartition } from './AsymmetricKnowledge';
 import { TaskDecomposer, type TaskNode, type DependencyGraph } from './TaskDecomposer';
 import { ResultAggregator, type AggregatedResult, type ConflictReport } from './ResultAggregator';
-import type { AgentRole, ExecutionStatus, SwarmMetrics, AgentPerformance } from './types';
+import type { ExecutionStatus, SwarmMetrics, AgentPerformance, TaskPriority } from './types';
 
 /**
  * Configuration for the Swarm Coordinator
@@ -62,11 +62,16 @@ export interface AgentAssignment {
   /** Assigned task */
   task: TaskNode;
   /** Knowledge partition assigned */
-  knowledgePartition: KnowledgePartition;
+  // Optional: an agent profile may carry no partition, in which case the key
+  // is omitted rather than set to undefined.
+  knowledgePartition?: KnowledgePartition;
   /** Assignment timestamp */
   assignedAt: Date;
   /** Assignment priority */
-  priority: number;
+  // This was `number`, but every assignment site passes `task.priority`,
+  // which is a TaskPriority ('critical' | 'high' | 'normal' | 'low').
+  // The declaration, not the assignment, was wrong.
+  priority: TaskPriority;
 }
 
 /**
@@ -85,7 +90,8 @@ export class SwarmCoordinator {
   private assignments: Map<string, AgentAssignment> = new Map();
   private performanceHistory: Map<string, AgentPerformance[]> = new Map();
   private state: SwarmState;
-  private originId: string;
+  /** Origin identifier for provenance tracking, recorded at construction. */
+  readonly originId: string;
 
   /**
    * Creates a new SwarmCoordinator instance
@@ -203,7 +209,9 @@ export class SwarmCoordinator {
       }
       
       this.state.status = 'completed';
-      this.state.completedTasksCount += dependencyGraph.nodes.length;
+      // `nodes` is a Map, so its cardinality is `size`, not `length`.
+      // `.length` was undefined, making this assignment NaN at runtime.
+      this.state.completedTasksCount += dependencyGraph.nodes.size;
       this.updateState();
       
       return aggregatedResult;
@@ -258,7 +266,9 @@ export class SwarmCoordinator {
     const assignment: AgentAssignment = {
       agentId: selectedAgent.id,
       task,
-      knowledgePartition,
+      // `knowledgePartition` is optional on the agent profile; only include
+      // the key when present (exactOptionalPropertyTypes forbids undefined).
+      ...(knowledgePartition !== undefined ? { knowledgePartition } : {}),
       assignedAt: new Date(),
       priority: task.priority,
     };
@@ -473,7 +483,7 @@ export class SwarmCoordinator {
   ): string[] {
     const ready: string[] = [];
     
-    for (const [taskId, task] of graph.nodes) {
+    for (const [taskId, _task] of graph.nodes) {
       if (completed.has(taskId) || executing.has(taskId)) {
         continue;
       }
@@ -490,7 +500,7 @@ export class SwarmCoordinator {
     return ready;
   }
 
-  private async executeAssignedTask<T>(assignment: AgentAssignment): Promise<T> {
+  private async executeAssignedTask<T>(_assignment: AgentAssignment): Promise<T> {
     // This would integrate with actual agent execution
     // For now, return a placeholder result
     return new Promise((resolve) => {
@@ -527,27 +537,23 @@ export class SwarmCoordinator {
     }
   }
 
-  private async resolveByVoting(conflict: ConflictReport): Promise<void> {
+  private async resolveByVoting(_conflict: ConflictReport): Promise<void> {
     // Simple majority voting
-    const results = conflict.conflictingResults;
     // Implementation would count votes and select winner
   }
 
-  private async resolveByWeight(conflict: ConflictReport): Promise<void> {
+  private async resolveByWeight(_conflict: ConflictReport): Promise<void> {
     // Weight by agent performance
-    const results = conflict.conflictingResults;
     // Implementation would weight by agent scores
   }
 
-  private async resolveByHierarchy(conflict: ConflictReport): Promise<void> {
+  private async resolveByHierarchy(_conflict: ConflictReport): Promise<void> {
     // Resolve by agent hierarchy level
-    const results = conflict.conflictingResults;
     // Implementation would use hierarchy
   }
 
-  private async resolveByConsensus(conflict: ConflictReport): Promise<void> {
+  private async resolveByConsensus(_conflict: ConflictReport): Promise<void> {
     // Attempt to find consensus between agents
-    const results = conflict.conflictingResults;
     // Implementation would negotiate consensus
   }
 
